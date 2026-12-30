@@ -28,6 +28,15 @@ class ScriptedInstaller extends ScriptedInstallBase
             'configuration_description' => 'Model numbers, separated by commas.',
             'configuration_group_id' => $group, 'sort_order' => 3]);
 
+        $this->addConfigurationKey('ZENX_PACKER_FLAT_RATE', [
+            'configuration_title' => 'Check USPS flat rate', 'configuration_value' => 'true',
+            'configuration_description' => 'Offer a Priority Mail flat-rate choice only when the items fit, priced by how many are needed. Needs sizes in inches and weights in pounds.',
+            'configuration_group_id' => $group, 'sort_order' => 4,
+            'set_function' => 'zen_cfg_select_option([\'true\', \'false\'], ']);
+        $this->addConfigurationKey('ZENX_PACKER_ENVELOPE_DEPTH', [
+            'configuration_title' => 'Flat rate envelope thickness', 'configuration_value' => '0',
+            'configuration_description' => 'Thickest item, in inches, you are willing to put in a USPS envelope. 0 hides the envelope choices.',
+            'configuration_group_id' => $group, 'sort_order' => 5]);
         if (!zen_page_key_exists('zenxBoxPacker')) {
             zen_register_admin_page('zenxBoxPacker', 'BOX_MODULES_ZENX_BOX_PACKER',
                 'FILENAME_ZENX_BOX_PACKER', '', 'modules', 'Y');
@@ -42,10 +51,15 @@ class ScriptedInstaller extends ScriptedInstallBase
         return true;
     }
 
+    protected function executeUpgrade($oldVersion)
+    {
+        return $this->executeInstall();
+    }
+
     protected function executeUninstall()
     {
         zen_deregister_admin_pages(['zenxBoxPacker', 'configZenxBoxPacker']);
-        $this->deleteConfigurationKeys(['ZENX_PACKER_ENABLED', 'ZENX_PACKER_PADDING', 'ZENX_PACKER_OWN_BOX']);
+        $this->deleteConfigurationKeys(['ZENX_PACKER_ENABLED', 'ZENX_PACKER_PADDING', 'ZENX_PACKER_OWN_BOX', 'ZENX_PACKER_FLAT_RATE', 'ZENX_PACKER_ENVELOPE_DEPTH']);
         $this->deleteConfigurationGroup('zenX Box Packer');
         return true;
     }

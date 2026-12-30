@@ -133,6 +133,67 @@ class ZenxPacker
         return $cache[$key];
     }
 
+    /** USPS flat-rate inside sizes in inches. Medium comes in two shapes. */
+    private static function flatShapes(string $method): ?array
+    {
+        if (stripos($method, 'Priority Mail') !== 0 || stripos($method, 'Flat Rate') === false) {
+            return null;
+        }
+        $intl = stripos($method, 'International') !== false;
+        foreach ([
+            'Small Flat Rate Box' => [[[8.625, 5.375, 1.625]], 4],
+            'Medium Flat Rate Box' => [[[11, 8.5, 5.5], [13.625, 11.875, 3.375]], 20],
+            'Large Flat Rate' => [[[12, 11.75, 5.5]], 20],
+        ] as $name => [$shapes, $intlMax]) {
+            if (stripos($method, $name) !== false) {
+                return ['shapes' => $shapes, 'max' => $intl ? $intlMax : 70];
+            }
+        }
+        foreach (['Legal Flat Rate Envelope' => [15, 9.5], 'Flat Rate Envelope' => [12.5, 9.5]] as $name => [$l, $w]) {
+            if (stripos($method, $name) !== false) {
+                // An envelope has no published depth. A thick item also uses up length and width.
+                $d = defined('ZENX_PACKER_ENVELOPE_DEPTH') ? (float)ZENX_PACKER_ENVELOPE_DEPTH : 0.0;
+                return ['shapes' => $d > 0 ? [[$l - $d, $w - $d, $d]] : [], 'max' => $intl ? 4 : 70];
+            }
+        }
+        return ['shapes' => [], 'max' => 0];
+    }
+
+    /**
+     * How many of a USPS flat-rate package the items need.
+     * null = not a flat-rate method, 0 = the items cannot go in it.
+     */
+    public static function flatCount(string $method, ?array $items, float $padding = 0.0): ?int
+    {
+        $flat = self::flatShapes($method);
+        if ($flat === null) {
+            return null;
+        }
+        $best = 0;
+        foreach (empty($items) ? [] : $flat['shapes'] as $shape) {
+            $box = ['title' => 'flat', 'length' => $shape[0], 'width' => $shape[1], 'height' => $shape[2],
+                'max_weight' => $flat['max'], 'empty_weight' => 0];
+            $packages = self::pack($items, [$box], $padding);
+            // A package without a title is an item that did not fit.
+            if (in_array('', array_column($packages, 'title'), true)) {
+                continue;
+            }
+            $best = $best === 0 ? count($packages) : min($best, count($packages));
+        }
+        return $best;
+    }
+
+    /** flatCount() for the current cart. null also when the check is off. */
+    public static function flatCountForCart(string $method): ?int
+    {
+        if (!defined('ZENX_PACKER_ENABLED') || ZENX_PACKER_ENABLED !== 'true'
+            || !defined('ZENX_PACKER_FLAT_RATE') || ZENX_PACKER_FLAT_RATE !== 'true'
+            || empty($_SESSION['cart']) || self::flatShapes($method) === null) {
+            return null;
+        }
+        return self::flatCount($method, self::items($_SESSION['cart']->get_products()), max(0, (float)ZENX_PACKER_PADDING));
+    }
+
     // ---- Fit test (same method as zenX Elite Shipper) ----
 
     public static function contentsPackInto(

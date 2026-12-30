@@ -29,6 +29,26 @@ if ($action === 'delete') {
     zen_redirect(zen_href_link(FILENAME_ZENX_BOX_PACKER));
 }
 
+// Carrier box sizes (inches, pounds), added switched off.
+$presets = [
+    'FedEx' => [['FedEx Small Box', 12.25, 10.9, 1.5, 20], ['FedEx Medium Box', 13.25, 11.5, 2.38, 20],
+        ['FedEx Large Box', 17.5, 12.38, 3, 30], ['FedEx Large Box (deep)', 11.31, 8.75, 7.75, 30]],
+    'UPS' => [['UPS Express Box Small', 13, 11, 2, 0], ['UPS Express Box Medium', 15, 11, 3, 0],
+        ['UPS Express Box Large', 18, 13, 3, 30]],
+];
+if ($action === 'preset' && isset($presets[$_POST['carrier'] ?? ''])) {
+    $added = 0;
+    foreach ($presets[$_POST['carrier']] as [$title, $length, $width, $height, $max]) {
+        if ($db->Execute("SELECT box_id FROM $table WHERE title = '" . zen_db_input($title) . "'")->EOF) {
+            zen_db_perform($table, ['title' => $title, 'length' => $length, 'width' => $width, 'height' => $height,
+                'max_weight' => $max, 'empty_weight' => 0, 'status' => 0]);
+            $added++;
+        }
+    }
+    $messageStack->add_session($added . ' boxes added, switched off. Tick the ones you use and save each.', 'success');
+    zen_redirect(zen_href_link(FILENAME_ZENX_BOX_PACKER));
+}
+
 $boxes = [];
 foreach ($db->Execute("SELECT * FROM $table ORDER BY length * width * height") as $row) {
     $boxes[] = $row;
@@ -94,6 +114,12 @@ $fields = ['title' => 'Name', 'length' => 'Length', 'width' => 'Width', 'height'
     </tr>
 <?php } ?>
   </table>
+<?php foreach (array_keys($presets) as $carrier) { ?>
+  <?= zen_draw_form('preset' . $carrier, FILENAME_ZENX_BOX_PACKER, '', 'post', 'style="display:inline"') . zen_draw_hidden_field('action', 'preset') . zen_draw_hidden_field('carrier', $carrier) ?>
+    <button type="submit" class="btn btn-default">Add <?= $carrier ?> box sizes</button>
+  </form>
+<?php } ?>
+  <p>Carrier boxes help decide how many packages you need. They do not get you a carrier's flat box price from the FedEx or UPS modules.</p>
   <h3>Try it</h3>
   <?= zen_draw_form('try', FILENAME_ZENX_BOX_PACKER, '', 'get', 'class="form-inline"') . zen_hide_session_id() . zen_draw_hidden_field('cmd', FILENAME_ZENX_BOX_PACKER) ?>
     <label>Product ID:quantity <?= zen_draw_input_field('try', $try, 'class="form-control" placeholder="3:4, 7:1"') ?></label>
@@ -101,6 +127,12 @@ $fields = ['title' => 'Name', 'length' => 'Length', 'width' => 'Width', 'height'
   </form>
 <?php if ($problem !== '') { ?><p class="alert alert-warning"><?= zen_output_string_protected($problem) ?></p><?php } ?>
 <?php if ($packages !== []) { ?>
+  <p>USPS flat rate:
+<?php foreach (['Small Flat Rate Box', 'Medium Flat Rate Box', 'Large Flat Rate Box', 'Flat Rate Envelope', 'Legal Flat Rate Envelope'] as $name) {
+    $n = ZenxPacker::flatCount('Priority Mail ' . $name, $items, max(0, (float)ZENX_PACKER_PADDING)); ?>
+    <br><?= $name . ': ' . ($n ? $n . ' needed' : 'not offered') ?>
+<?php } ?>
+  </p>
   <p><?= count($packages) ?> package(s):</p>
   <ul>
 <?php foreach ($packages as $p) { ?>
