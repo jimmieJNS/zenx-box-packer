@@ -28,9 +28,7 @@ class ZenxPacker
         $own = array_filter(array_map('trim', explode(',', strtolower((string)(defined('ZENX_PACKER_OWN_BOX') ? ZENX_PACKER_OWN_BOX : '')))));
         $items = [];
         foreach ($lines as $line) {
-            $p = $db->Execute('SELECT products_model, products_weight, products_length, products_width, products_height,
-                    products_virtual, product_is_always_free_shipping
-                FROM ' . TABLE_PRODUCTS . ' WHERE products_id = ' . (int)$line['id']);
+            $p = $db->Execute('SELECT * FROM ' . TABLE_PRODUCTS . ' WHERE products_id = ' . (int)$line['id']);
             if ($p->EOF || (int)$p->fields['products_virtual'] === 1 || (int)$p->fields['product_is_always_free_shipping'] === 1) {
                 continue;
             }
@@ -47,9 +45,12 @@ class ZenxPacker
             if (count($items) + $quantity > self::MAX_UNITS) {
                 return null;
             }
+            // The product's own "Ships in Own Box" checkbox (older Zen Cart
+            // calls the column products_ready_to_ship), or the model list.
+            $ships_alone = !empty($p->fields['product_ships_in_own_box'] ?? $p->fields['products_ready_to_ship'] ?? 0)
+                || in_array(strtolower((string)$p->fields['products_model']), $own, true);
             for ($i = 0; $i < $quantity; $i++) {
-                $items[] = ['dims' => $dims, 'weight' => $weight,
-                    'own' => in_array(strtolower((string)$p->fields['products_model']), $own, true)];
+                $items[] = ['dims' => $dims, 'weight' => $weight, 'own' => $ships_alone];
             }
         }
         return $missing === [] ? $items : null;

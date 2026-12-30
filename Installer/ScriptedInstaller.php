@@ -25,7 +25,7 @@ class ScriptedInstaller extends ScriptedInstallBase
             'configuration_group_id' => $group, 'sort_order' => 2]);
         $this->addConfigurationKey('ZENX_PACKER_OWN_BOX', [
             'configuration_title' => 'Ships in its own box', 'configuration_value' => '',
-            'configuration_description' => 'Model numbers, separated by commas.',
+            'configuration_description' => 'Optional extra list of model numbers, separated by commas. You can also just tick "Product Ships in Own Box" on the product itself.',
             'configuration_group_id' => $group, 'sort_order' => 3]);
 
         $this->addConfigurationKey('ZENX_PACKER_FLAT_RATE', [
@@ -53,7 +53,10 @@ class ScriptedInstaller extends ScriptedInstallBase
 
     protected function executeUpgrade($oldVersion)
     {
-        return $this->executeInstall();
+        $result = $this->executeInstall();
+        global $db;
+        $db->Execute("UPDATE " . TABLE_CONFIGURATION . " SET configuration_description = 'Optional extra list of model numbers, separated by commas. You can also just tick \"Product Ships in Own Box\" on the product itself.' WHERE configuration_key = 'ZENX_PACKER_OWN_BOX'");
+        return $result;
     }
 
     protected function executeUninstall()

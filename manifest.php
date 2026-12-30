@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'pluginVersion' => 'v1.1.0',
+    'pluginVersion' => 'v1.1.1',
     'pluginName' => 'zenX Box Packer',
     'pluginDescription' => 'Packs the cart into your own boxes by size and weight, and passes the box count to the USPS, UPS and FedEx shipping modules.',
     'pluginAuthor' => 'JNS Flooring and Supplies Inc.',

@@ -8,6 +8,10 @@ Packs the cart into your own boxes by size and weight.
 3. Enter length, width, height and weight on your products.
 4. Configuration > zenX Box Packer: turn it on.
 
+## Items that ship in their own box
+Tick **Product Ships in Own Box** on the product. Box Packer then gives each one its own package.
+You can also list model numbers in the settings.
+
 ## What each carrier module gets
 - UPS (upsoauth): every box with its own size and weight.
 - USPS (USPSr): the box count, average weight, and the largest box size.
