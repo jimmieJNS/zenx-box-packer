@@ -32,12 +32,19 @@ class ScriptedInstaller extends ScriptedInstallBase
             zen_register_admin_page('zenxBoxPacker', 'BOX_MODULES_ZENX_BOX_PACKER',
                 'FILENAME_ZENX_BOX_PACKER', '', 'modules', 'Y');
         }
+        if (!zen_page_key_exists('configZenxBoxPacker')) {
+            zen_register_admin_page('configZenxBoxPacker', 'BOX_CONFIGURATION_ZENX_BOX_PACKER',
+                'FILENAME_CONFIGURATION', 'gID=' . $group, 'configuration', 'Y');
+        }
+        global $db;
+        $db->Execute("INSERT IGNORE INTO " . TABLE_ADMIN_PAGES_TO_PROFILES
+            . " (profile_id, page_key) VALUES (1, 'zenxBoxPacker'), (1, 'configZenxBoxPacker')");
         return true;
     }
 
     protected function executeUninstall()
     {
-        zen_deregister_admin_pages('zenxBoxPacker');
+        zen_deregister_admin_pages(['zenxBoxPacker', 'configZenxBoxPacker']);
         $this->deleteConfigurationKeys(['ZENX_PACKER_ENABLED', 'ZENX_PACKER_PADDING', 'ZENX_PACKER_OWN_BOX']);
         $this->deleteConfigurationGroup('zenX Box Packer');
         return true;
