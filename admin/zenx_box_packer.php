@@ -3,6 +3,9 @@
  * zenX Box Packer: your boxes, and a try-it tool.
  * @license GNU General Public License V2.0
  */
+if (!defined('IS_ADMIN_FLAG')) {
+    die('Illegal Access');
+}
 require 'includes/application_top.php';
 require_once dirname(__DIR__) . '/catalog/includes/classes/ZenxPacker.php';
 

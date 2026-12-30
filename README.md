@@ -1,4 +1,4 @@
-# zenX Box Packer
+# zenX Box Packer v1.1.2
 
 Packs the cart into your own boxes by size and weight.
 
@@ -30,3 +30,8 @@ If an item has no size, flat-rate choices are hidden.
 The buttons on the Box Packer page add their box sizes, switched off. Check the sizes against the
 carrier's current supplies. The FedEx module sends no box type, so FedEx One Rate is not quoted.
 UPS Express boxes apply to UPS air services; the UPS module's own Packaging Type setting decides the box type sent.
+
+## Changelog
+- v1.1.2 (2026-12-30): direct-access guards on every PHP file.
+- v1.1.1 (2026-12-30): honors the product **Ships in Own Box** checkbox; the model list is an optional extra.
+- v1.1.0 (2026-12-30): USPS flat-rate fit check and pricing; FedEx and UPS box sizes.

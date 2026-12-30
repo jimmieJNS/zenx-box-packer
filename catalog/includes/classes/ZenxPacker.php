@@ -3,6 +3,9 @@
  * zenX Box Packer: puts cart items into the boxes you actually have.
  * @license GNU General Public License V2.0
  */
+if (!defined('IS_ADMIN_FLAG')) {
+    die('Illegal Access');
+}
 class ZenxPacker
 {
     public const MAX_UNITS = 600;
